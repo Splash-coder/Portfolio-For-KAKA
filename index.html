@@ -188,6 +188,17 @@ nav.scrolled{background:rgba(11,9,7,.85);backdrop-filter:blur(14px);border-botto
 .lightbox .next{right:8px}
 .lightbox button[hidden]{display:none}
 
+.watch .art img{object-position:center}
+.watch .play{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.watch.short .art img{object-fit:cover}
+.videobox.tall{width:min(94vw,50vh)}
+.videobox.tall iframe{aspect-ratio:9/16}
+.watch:focus-visible{outline:3px solid var(--orange)}
+.videobox{margin:auto;border:0;padding:52px 0 0;background:none;width:min(94vw,960px,135vh)}
+.videobox::backdrop{background:rgba(0,0,0,.9)}
+.videobox iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.videobox button{position:absolute;top:0;right:0;width:40px;height:40px;border:0;border-radius:50%;background:var(--orange);color:#fff;font-size:1.4rem;cursor:pointer}
+
 /* Services */
 .services{background:var(--bg-2)}
 .service-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.6rem}
@@ -262,10 +273,10 @@ footer{text-align:center;padding:2rem;color:var(--muted);font-size:.85rem;border
     </div>
     <div class="grid">
       <article class="project reveal viewable" data-c="brand" tabindex="0" role="button" aria-label="View Student Open Forum"><div class="art"><img src="images/student-open-forum.jpg" alt="Student Open Forum flyer"></div><div class="info"><small>Branding</small><h3>Student Open Forum</h3></div></article>
-      <article class="project reveal" data-c="motion"><div class="art a2"></div><div class="play">▶</div><div class="info"><small>Motion Graphics</small><h3>Project Two</h3></div></article>
+      <article class="project reveal watch" data-c="motion" data-video="lnJjqZWNpqY" tabindex="0" role="button" aria-label="Play Brand Introduction"><div class="art"><img src="https://i.ytimg.com/vi/lnJjqZWNpqY/maxresdefault.jpg" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','mqdefault')" alt="Brand Introduction video cover"></div><div class="play">▶</div><div class="info"><small>Motion Graphics</small><h3>Brand Introduction</h3></div></article>
       <article class="project reveal" data-c="video"><div class="art a3"></div><div class="play">▶</div><div class="info"><small>Video Editing</small><h3>Project Three</h3></div></article>
       <article class="project reveal viewable" data-c="brand" tabindex="0" role="button" aria-label="View Vita Eatery brand identity" data-more="images/vita-eatery-2.jpg|images/vita-eatery-3.jpg|images/vita-eatery-4.jpg"><div class="art"><img src="images/vita-eatery-1.jpg" alt="Vita Eatery brand identity cover"></div><div class="info"><small>Branding</small><h3>Vita Eatery</h3></div></article>
-      <article class="project reveal" data-c="motion"><div class="art a5"></div><div class="play">▶</div><div class="info"><small>Motion Graphics</small><h3>Project Five</h3></div></article>
+      <article class="project reveal watch short" data-c="motion" data-video="iA98dyCZwWI" tabindex="0" role="button" aria-label="Play Consistency"><div class="art"><img src="https://i.ytimg.com/vi/iA98dyCZwWI/oardefault.jpg" onerror="this.onerror=null;this.src=this.src.replace('oardefault','hqdefault')" alt="Consistency video cover"></div><div class="play">▶</div><div class="info"><small>Motion Graphics</small><h3>Consistency</h3></div></article>
       <article class="project reveal" data-c="video"><div class="art a6"></div><div class="play">▶</div><div class="info"><small>Video Editing</small><h3>Project Six</h3></div></article>
     </div>
   </div>
@@ -436,6 +447,27 @@ const countObserver = new IntersectionObserver(entries => {
   });
 }, { threshold: 0.6 });
 counters.forEach(el => countObserver.observe(el));
+
+// Play a YouTube video on the page
+const vbox = document.createElement('dialog');
+vbox.className = 'videobox';
+vbox.innerHTML = '<button type="button" aria-label="Close">×</button><iframe title="Video player" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+document.body.appendChild(vbox);
+const player = vbox.querySelector('iframe');
+document.querySelectorAll('.watch').forEach(card => {
+  const play = () => {
+    player.src = 'https://www.youtube-nocookie.com/embed/' + card.dataset.video + '?autoplay=1&rel=0';
+    vbox.classList.toggle('tall', card.classList.contains('short'));
+    vbox.showModal();
+  };
+  card.addEventListener('click', play);
+  card.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); }
+  });
+});
+vbox.querySelector('button').addEventListener('click', () => vbox.close());
+vbox.addEventListener('click', e => { if (e.target === vbox) vbox.close(); });
+vbox.addEventListener('close', () => player.removeAttribute('src'));
 
 // Send the contact form without leaving the page and report the result.
 const contactForm = document.querySelector('.contact-form');
